@@ -83,9 +83,9 @@ CREATE TABLE `delivery_persons` (
   `id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(32) NOT NULL,
   `postal_code` varchar(32) NOT NULL,
-  `availability_status` varchar(32) NOT NULL,
+  `is_available` tinyint(1) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -94,6 +94,7 @@ CREATE TABLE `delivery_persons` (
 
 LOCK TABLES `delivery_persons` WRITE;
 /*!40000 ALTER TABLE `delivery_persons` DISABLE KEYS */;
+INSERT INTO `delivery_persons` VALUES (1,'Annika','6211',1),(2,'Ben','6212',1),(3,'Chris','6213',1),(4,'Diana','6214',1),(5,'Edward','6215',1),(6,'Felix','6216',1),(7,'Gina','6217',1),(8,'Helen','6218',1),(9,'Iris','6219',1),(10,'Jasmine','6220',1),(11,'Kalina','6221',1),(12,'Lucca','6222',1),(13,'Mario','6223',1),(14,'Nico','6224',1),(15,'Olivia','6225',1),(16,'Priscilla','6226',1),(17,'Ross','6227',1),(18,'Sylvia','6228',1),(19,'Tina','6229',1);
 /*!40000 ALTER TABLE `delivery_persons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -109,7 +110,7 @@ CREATE TABLE `desserts` (
   `name` varchar(32) NOT NULL,
   `price` double NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -118,6 +119,7 @@ CREATE TABLE `desserts` (
 
 LOCK TABLES `desserts` WRITE;
 /*!40000 ALTER TABLE `desserts` DISABLE KEYS */;
+INSERT INTO `desserts` VALUES (1,'Tiramisu',4),(2,'Pistacchio Ice Cream',3.5);
 /*!40000 ALTER TABLE `desserts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -160,7 +162,7 @@ CREATE TABLE `drinks` (
   `name` varchar(32) NOT NULL,
   `price` double NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -169,6 +171,7 @@ CREATE TABLE `drinks` (
 
 LOCK TABLES `drinks` WRITE;
 /*!40000 ALTER TABLE `drinks` DISABLE KEYS */;
+INSERT INTO `drinks` VALUES (1,'Fresh Orange Juice',4.5),(2,'Water',2.5),(3,'Classic Lemonade',3.5),(4,'Hibiscus Lemonade',4);
 /*!40000 ALTER TABLE `drinks` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -213,7 +216,7 @@ CREATE TABLE `ingredients` (
   `is_vegan` tinyint(1) NOT NULL,
   `cost` double NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -222,6 +225,7 @@ CREATE TABLE `ingredients` (
 
 LOCK TABLES `ingredients` WRITE;
 /*!40000 ALTER TABLE `ingredients` DISABLE KEYS */;
+INSERT INTO `ingredients` VALUES (1,'Tomato Sauce',1,1,0.5),(2,'Mozzarella',1,0,1),(3,'Burrata',1,0,1.5),(4,'Parma Ham',0,0,2),(5,'Arugula',1,1,0.75),(6,'Parmesan',1,0,1.25),(7,'Pesto Sauce',1,0,1),(8,'Olive Oil',1,1,0.6),(9,'Black Olives',1,1,0.8),(10,'Salami',0,0,1.5);
 /*!40000 ALTER TABLE `ingredients` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -322,4 +326,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-15 18:41:40
+-- Dump completed on 2024-09-16 12:28:38
