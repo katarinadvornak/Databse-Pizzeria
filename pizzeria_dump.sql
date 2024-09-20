@@ -216,7 +216,7 @@ CREATE TABLE `ingredients` (
   `is_vegan` tinyint(1) NOT NULL,
   `cost` double NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -225,7 +225,7 @@ CREATE TABLE `ingredients` (
 
 LOCK TABLES `ingredients` WRITE;
 /*!40000 ALTER TABLE `ingredients` DISABLE KEYS */;
-INSERT INTO `ingredients` VALUES (1,'Tomato Sauce',1,1,0.5),(2,'Mozzarella',1,0,1),(3,'Burrata',1,0,1.5),(4,'Parma Ham',0,0,2),(5,'Arugula',1,1,0.75),(6,'Parmesan',1,0,1.25),(7,'Pesto Sauce',1,0,1),(8,'Olive Oil',1,1,0.6),(9,'Black Olives',1,1,0.8),(10,'Salami',0,0,1.5);
+INSERT INTO `ingredients` VALUES (1,'Tomato Sauce',1,1,0.5),(2,'Mozzarella',1,0,1),(3,'Burrata',1,0,1.5),(4,'Parma Ham',0,0,2),(5,'Arugula',1,1,0.75),(6,'Parmesan',1,0,1.25),(7,'Pesto Sauce',1,0,1),(8,'Olive Oil',1,1,0.6),(9,'Black Olives',1,1,0.8),(10,'Salami',0,0,1.5),(11,'Oregano',1,1,0.3),(12,'Garlic',1,1,0.3),(13,'Chili peppers',1,1,0.1),(14,'Blue cheese',1,0,1.75),(15,'Ricotta',1,0,1.2),(16,'Mushrooms',1,0,1);
 /*!40000 ALTER TABLE `ingredients` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -289,6 +289,33 @@ LOCK TABLES `orders` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `pizza_ingredients`
+--
+
+DROP TABLE IF EXISTS `pizza_ingredients`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `pizza_ingredients` (
+  `pizza_id` int NOT NULL,
+  `ingredient_id` int NOT NULL,
+  PRIMARY KEY (`pizza_id`,`ingredient_id`),
+  KEY `ingredient_id` (`ingredient_id`),
+  CONSTRAINT `pizza_ingredients_ibfk_1` FOREIGN KEY (`pizza_id`) REFERENCES `pizzas` (`id`),
+  CONSTRAINT `pizza_ingredients_ibfk_2` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pizza_ingredients`
+--
+
+LOCK TABLES `pizza_ingredients` WRITE;
+/*!40000 ALTER TABLE `pizza_ingredients` DISABLE KEYS */;
+INSERT INTO `pizza_ingredients` VALUES (1,1),(2,1),(3,1),(4,1),(5,1),(6,1),(7,1),(8,1),(9,1),(2,2),(4,2),(5,2),(6,2),(7,2),(8,2),(9,2),(6,3),(10,3),(4,4),(9,4),(4,5),(5,5),(6,5),(10,5),(4,6),(8,6),(4,7),(1,8),(2,8),(3,8),(4,8),(5,8),(6,8),(7,8),(9,8),(10,8),(7,9),(8,9),(3,10),(1,11),(10,11),(1,12),(7,12),(10,12),(3,13),(8,14),(8,15),(10,15),(9,16);
+/*!40000 ALTER TABLE `pizza_ingredients` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `pizzas`
 --
 
@@ -300,12 +327,12 @@ CREATE TABLE `pizzas` (
   `name` varchar(32) NOT NULL,
   `is_vegetarian` tinyint(1) NOT NULL,
   `is_vegan` tinyint(1) NOT NULL,
-  `base_price` double NOT NULL,
   `profit_margin` double NOT NULL,
   `vat` double NOT NULL,
-  `final_price` double NOT NULL,
+  `base_price` double DEFAULT NULL,
+  `final_price` double DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -314,6 +341,7 @@ CREATE TABLE `pizzas` (
 
 LOCK TABLES `pizzas` WRITE;
 /*!40000 ALTER TABLE `pizzas` DISABLE KEYS */;
+INSERT INTO `pizzas` VALUES (1,'Marinara',1,1,0.4,0.009,1.7,2.4),(2,'Margherita',1,0,0.4,0.009,2.1,2.96),(3,'Diavola',0,0,0.4,0.009,2.7,3.8),(4,'Parma Pesto',0,0,0.4,0.009,7.1,10),(5,'Rucola',1,0,0.4,0.009,2.85,4.02),(6,'Burrata',1,0,0.4,0.009,4.35,6.13),(7,'Napolitana',1,0,0.4,0.009,3.2,4.51),(8,'Quatro formaggi',1,0,0.4,0.009,6.5,9.16),(9,'Prosciutto e Funghi',0,0,0.4,0.009,5.1,7.19),(10,'Pizza Bianca',1,0,0.4,0.009,4.65,6.55);
 /*!40000 ALTER TABLE `pizzas` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -326,4 +354,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-16 12:28:38
+-- Dump completed on 2024-09-20 11:20:18
