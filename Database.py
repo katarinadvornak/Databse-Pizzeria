@@ -7,9 +7,14 @@ class Database:
         self.connection = mysql.connector.connect(
             host='localhost',
             database='pizzeria',  
-            user='katarinadvornak',  
+            user='root',  
             password='Katarina12'  
         )
         
     def get_connection(self):
         return self.connection
+    
+    def close_connection(self):
+        if self.connection.is_connected():
+            self.connection.close()
+            print("MySQL connection is closed")
