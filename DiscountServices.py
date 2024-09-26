@@ -40,7 +40,7 @@ class DiscountServices:
 
             if result:
                 discount_id, expiration_date, used, percentage = result
-                today = datetime.now().date()
+                today = datetime.now()
                 if not used and today <= expiration_date:
                     print(f"Discount code '{code}' is valid. It offers a {percentage}% discount.")
                     return discount_id, percentage  # Return the discount ID and percentage

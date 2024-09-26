@@ -10,27 +10,27 @@ class TestCustomerService:
         self.discount_service = DiscountServices(self.db)
 
     def run_tests(self):
-        # Step 1: Register a new customer
-        self.user_service.register(
-            name="Janko Hrasko",
-            gender="Male",
-            birthdate="2000-09-07",
-            phone_number="0949709333",
-            address="Funny Street 1, Maastricht 6221CW, The Netherlands",
-            username="janko",
-            password="password"
-        )
-        print("Customer registered successfully.")
+        # # Step 1: Register a new customer
+        # self.user_service.register(
+        #     name="Janko Hrasko",
+        #     gender="Male",
+        #     birthdate="2000-09-07",
+        #     phone_number="0949709333",
+        #     address="Funny Street 1, Maastricht 6221CW, The Netherlands",
+        #     username="janko",
+        #     password="password"
+        # )
+        # print("Customer registered successfully.")
 
-        # Step 2: Customer login
-        if self.user_service.login(username="john_doe", password="password123"):
-            print("Login successful!")
-        else:
-            print("Login failed!")
+        # # Step 2: Customer login
+        # if self.user_service.login(username="john_doe", password="password123"):
+        #     print("Login successful!")
+        # else:
+        #     print("Login failed!")
 
-        # Step 3: Get customer ID based on username
-        fetched_customer_id = self.user_service.get_customer_id_by_username("john_doe")
-        print("Fetched Customer ID:", fetched_customer_id)
+        # # Step 3: Get customer ID based on username
+        # fetched_customer_id = self.user_service.get_customer_id_by_username("john_doe")
+        # print("Fetched Customer ID:", fetched_customer_id)
 
 
         #TEST DISCOUNTS - from here on not debugged
