@@ -20,7 +20,8 @@ class TestCustomerService:
         #     phone_number="0949709333",
         #     address="Funny Street 1, Maastricht 6221CW, The Netherlands",
         #     username="janko",
-        #     password="password"
+        #     password="password",
+        #     postal_code="6221"
         # )
         # print("Customer registered successfully.")
 

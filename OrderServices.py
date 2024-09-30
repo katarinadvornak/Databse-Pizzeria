@@ -138,6 +138,54 @@ class OrderServices:
         finally:
             cursor.close()
 
+    def get_order_status(self, order_id):
+        try:
+            connection = self.db.get_connection()
+            cursor = connection.cursor()
+
+            # Query to fetch the current status of the order
+            query = "SELECT status FROM orders WHERE id = %s"
+            cursor.execute(query, (order_id,))
+            result = cursor.fetchone()
+
+            if result:
+                # Return the order status
+                return result[0]  # The first element in the tuple is the status
+            else:
+                print("Order not found.")
+                return None
+
+        except Error as e:
+            print(f"Error: {e}")
+            return None
+
+        finally:
+            cursor.close()
+
+    def get_estimated_delivery_time(self, order_id):
+        try:
+            connection = self.db.get_connection()
+            cursor = connection.cursor()
+
+            # Query to fetch the current status of the order
+            query = "SELECT estimated_delivery_time FROM orders WHERE id = %s"
+            cursor.execute(query, (order_id,))
+            result = cursor.fetchone()
+
+            if result:
+                # Return the order status
+                return result[0]  # The first element in the tuple is the status
+            else:
+                print("Order not found.")
+                return None
+
+        except Error as e:
+            print(f"Error: {e}")
+            return None
+
+        finally:
+            cursor.close()
+
     def get_order_details(self, order_id):
         try:
             connection = self.db.get_connection()
@@ -249,4 +297,29 @@ class OrderServices:
         finally:
             cursor.close()
 
-        
+    def cancel_order(self, order_id):
+        try:
+            connection = self.db.get_connection()
+            cursor = connection.cursor()
+
+            # Check the placed time to see if cancellation is allowed
+            cursor.execute("SELECT placed_time FROM orders WHERE id = %s", (order_id,))
+            order_time = cursor.fetchone()
+
+            if order_time:
+                placed_time = order_time[0]
+                current_time = datetime.datetime.now()
+
+                # Allow cancellation if within 5 minutes
+                if (current_time - placed_time).total_seconds() < 300:
+                    cursor.execute("DELETE FROM orders WHERE id = %s", (order_id,))
+                    connection.commit()
+                    print(f"Order {order_id} has been cancelled.")
+                else:
+                    print("Cancellation time has expired.")
+            else:
+                print("Order not found.")
+        except Error as e:
+            print(f"Error: {e}")
+        finally:
+            cursor.close()
