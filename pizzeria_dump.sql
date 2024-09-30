@@ -32,6 +32,7 @@ CREATE TABLE `customers` (
   `total_pizzas_ordered` int DEFAULT '0',
   `username` varchar(64) DEFAULT NULL,
   `password` varchar(64) DEFAULT NULL,
+  `postal_code` varchar(10) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -43,7 +44,7 @@ CREATE TABLE `customers` (
 
 LOCK TABLES `customers` WRITE;
 /*!40000 ALTER TABLE `customers` DISABLE KEYS */;
-INSERT INTO `customers` VALUES (1,'John Doe','Male','1990-01-01 00:00:00','1234567890','123 Pizza St, Flavor Town',0,'john_doe','ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f'),(2,'Janko Hrasko','Male','2000-09-07 00:00:00','0949709333','Funny Street 1, Maastricht 6221CW, The Netherlands',0,'janko','5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8');
+INSERT INTO `customers` VALUES (1,'John Doe','Male','1990-01-01 00:00:00','1234567890','123 Pizza St, Flavor Town',0,'john_doe','ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f',NULL),(2,'Janko Hrasko','Male','2000-09-07 00:00:00','0949709333','Funny Street 1, Maastricht 6221CW, The Netherlands',0,'janko','5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',NULL);
 /*!40000 ALTER TABLE `customers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -59,11 +60,17 @@ CREATE TABLE `deliveries` (
   `order_id` int NOT NULL,
   `delivery_person_id` int NOT NULL,
   `delivery_time` datetime NOT NULL,
+  `second_order_id` int DEFAULT NULL,
+  `third_order_id` int DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `order_id` (`order_id`),
   KEY `delivery_person_id` (`delivery_person_id`),
+  KEY `second_order_id` (`second_order_id`),
+  KEY `third_order_id` (`third_order_id`),
   CONSTRAINT `deliveries_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`),
-  CONSTRAINT `deliveries_ibfk_2` FOREIGN KEY (`delivery_person_id`) REFERENCES `delivery_persons` (`id`)
+  CONSTRAINT `deliveries_ibfk_2` FOREIGN KEY (`delivery_person_id`) REFERENCES `delivery_persons` (`id`),
+  CONSTRAINT `deliveries_ibfk_3` FOREIGN KEY (`second_order_id`) REFERENCES `orders` (`id`),
+  CONSTRAINT `deliveries_ibfk_4` FOREIGN KEY (`third_order_id`) REFERENCES `orders` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -88,6 +95,7 @@ CREATE TABLE `delivery_persons` (
   `name` varchar(32) NOT NULL,
   `postal_code` varchar(32) NOT NULL,
   `is_available` tinyint(1) NOT NULL,
+  `last_delivery_time` datetime DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=20 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -98,7 +106,7 @@ CREATE TABLE `delivery_persons` (
 
 LOCK TABLES `delivery_persons` WRITE;
 /*!40000 ALTER TABLE `delivery_persons` DISABLE KEYS */;
-INSERT INTO `delivery_persons` VALUES (1,'Annika','6211',1),(2,'Ben','6212',1),(3,'Chris','6213',1),(4,'Diana','6214',1),(5,'Edward','6215',1),(6,'Felix','6216',1),(7,'Gina','6217',1),(8,'Helen','6218',1),(9,'Iris','6219',1),(10,'Jasmine','6220',1),(11,'Kalina','6221',1),(12,'Lucca','6222',1),(13,'Mario','6223',1),(14,'Nico','6224',1),(15,'Olivia','6225',1),(16,'Priscilla','6226',1),(17,'Ross','6227',1),(18,'Sylvia','6228',1),(19,'Tina','6229',1);
+INSERT INTO `delivery_persons` VALUES (1,'Annika','6211',1,NULL),(2,'Ben','6212',1,NULL),(3,'Chris','6213',1,NULL),(4,'Diana','6214',1,NULL),(5,'Edward','6215',1,NULL),(6,'Felix','6216',1,NULL),(7,'Gina','6217',1,NULL),(8,'Helen','6218',1,NULL),(9,'Iris','6219',1,NULL),(10,'Jasmine','6220',1,NULL),(11,'Kalina','6221',1,NULL),(12,'Lucca','6222',1,NULL),(13,'Mario','6223',1,NULL),(14,'Nico','6224',1,NULL),(15,'Olivia','6225',1,NULL),(16,'Priscilla','6226',1,NULL),(17,'Ross','6227',1,NULL),(18,'Sylvia','6228',1,NULL),(19,'Tina','6229',1,NULL);
 /*!40000 ALTER TABLE `delivery_persons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -361,4 +369,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-30 12:16:17
+-- Dump completed on 2024-09-30 14:29:39
