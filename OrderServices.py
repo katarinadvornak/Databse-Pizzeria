@@ -93,7 +93,7 @@ class OrderServices:
                     # Increment the pizza count in the customers table
                     cursor.execute("""
                         UPDATE customers 
-                        SET total_pizzas = total_pizzas + %s 
+                        SET total_pizzas_ordered = total_pizzas_ordered + %s 
                         WHERE id = %s
                     """, (quantity, customer_id))
 
