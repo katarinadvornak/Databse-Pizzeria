@@ -90,6 +90,12 @@ class OrderServices:
                         INSERT INTO order_items (order_id, item_type, item_id, quantity, price)
                         VALUES (%s, %s, %s, %s, %s)
                     """, (order_id, 'pizza', pizza_id, quantity, pizza_price * quantity))  
+                    # Increment the pizza count in the customers table
+                    cursor.execute("""
+                        UPDATE customers 
+                        SET total_pizzas = total_pizzas + %s 
+                        WHERE id = %s
+                    """, (quantity, customer_id))
 
             # Insert drinks to order items
             for drink_id, quantity in drink_count.items():
