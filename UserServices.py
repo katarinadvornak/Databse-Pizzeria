@@ -45,10 +45,10 @@ class UserServices:
 
             # Insert the new customer into the database
             query = """
-                INSERT INTO customers (name, gender, birthdate, phone_number, address, total_pizzas_ordered, username, password, postal_code) 
+                INSERT INTO customers (name, gender, birthdate, phone_number, address, username, password, postal_code) 
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
             """
-            cursor.execute(query, (name, gender, birthdate, phone_number, address, 0, username, hashed_password, postal_code))
+            cursor.execute(query, (name, gender, birthdate, phone_number, address, username, hashed_password, postal_code))
             connection.commit()
 
             print(f"Customer {name} successfully registered!")
