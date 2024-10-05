@@ -53,9 +53,18 @@ class ReportService:
                 filters.append(min_birth_year)
                 filters.append(max_birth_year)
 
+            # # Debugging: Print the final query and the filters
+            # final_query = query % tuple(filters)
+            # print(f"Final Executable Query: {final_query}")
+
+            # print(f"Final Query: {query}")
+            # print(f"Filters: {filters}")
+            
+
             # Execute the query
             cursor.execute(query, tuple(filters))
             result = cursor.fetchone()
+            # print(result)
 
             report_data = {
                 'total_earnings': 0,
@@ -73,8 +82,19 @@ class ReportService:
             
             if result:
                 total_earnings, total_orders = result
-                report_data['total_earnings'] = total_earnings if total_earnings else 0
+                # print(total_earnings)
+                # print(total_orders)
+                report_data['total_earnings'] = round(total_earnings, 2) if total_earnings else 0
                 report_data['total_orders'] = total_orders if total_orders else 0
+                # Insert the report data into the earnings_report table
+                self.insert_into_earnings_report(
+                    cursor,
+                    total_earnings=total_earnings,
+                    start_date=start_date,
+                    region=region,
+                    gender=gender,
+                    age_range=age_range
+                )
 
         
             return report_data
@@ -84,7 +104,9 @@ class ReportService:
             return None
 
         finally:
+            connection.commit()
             cursor.close()
+
 
     def generate_monthly_report(self, year, month, region=None, gender=None, age_range=None):
         """
@@ -101,11 +123,40 @@ class ReportService:
             - A dictionary containing total earnings and total number of orders for the month.
         """
         # Calculate the first and last day of the month
-        start_date = datetime.date(year, month, 1)
+        start_date = datetime.datetime(year, month, 1, 0, 0, 0)  # First day of the month at midnight
         if month == 12:
-            end_date = datetime.date(year + 1, 1, 1) - datetime.timedelta(days=1)
+            end_date = datetime.datetime(year + 1, 1, 1, 23, 59, 59) - datetime.timedelta(days=1)
         else:
-            end_date = datetime.date(year, month + 1, 1) - datetime.timedelta(days=1)
+            end_date = datetime.datetime(year, month + 1, 1, 23, 59, 59) - datetime.timedelta(days=1)
 
         # Call the main report generation method with the date range
         return self.generate_earnings_report(start_date, end_date, region, gender, age_range)
+
+    
+
+    def insert_into_earnings_report(self, cursor, total_earnings, start_date, region=None, gender=None, age_range=None):
+        """
+        Insert the generated earnings data into the earnings_report table.
+        """
+        # Extract the month and year from the start_date
+        report_month = start_date.strftime('%B %Y')  # e.g., "January 2024"
+        
+        # Calculate customer age range if provided
+        customer_age = None
+        if age_range:
+            min_age, max_age = age_range
+            customer_age = f"{min_age}-{max_age}"
+
+        # Insert the report data into the earnings_report table
+        insert_query = """
+            INSERT INTO earnings_report (month, total_earnings, region, customer_gender, customer_age)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+        
+        cursor.execute(insert_query, (
+            report_month,
+            total_earnings if total_earnings is not None else 0,
+            region if region else None,
+            gender if gender else None,
+            customer_age
+        ))

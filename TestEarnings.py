@@ -1,6 +1,6 @@
 from Database import Database
 from ReportServices import ReportService
-from datetime import date
+import datetime 
 
 class TestEarningsReportService:
     def __init__(self):
@@ -13,8 +13,8 @@ class TestEarningsReportService:
         Test generating an earnings report for a specific date range with filters.
         """
         # Define test input parameters
-        start_date = date(2024, 9, 1)
-        end_date = date(2024, 9, 30)
+        start_date = datetime.datetime(2024, 9, 1, 0, 0, 0)  # Use the correct datetime class
+        end_date = datetime.datetime(2024, 9, 30, 23, 59, 59)  # Full date range for the month
         region = None  
         gender = 'Male'      # Example: male customers filter
         age_range = None 
@@ -50,12 +50,15 @@ class TestEarningsReportService:
         print(f"Date Range: {report['date_range']}")
         print(f"Applied Filters: {report['applied_filters']}")
 
+        
+
+
 # Main execution
 if __name__ == "__main__":
     test_service = TestEarningsReportService()
 
     # Test generating the earnings report for a specific date range
-    test_service.test_generate_earnings_report()
+    # test_service.test_generate_earnings_report()
 
     # Test generating a monthly earnings report
-    #test_service.test_generate_monthly_report()
+    test_service.test_generate_monthly_report()
