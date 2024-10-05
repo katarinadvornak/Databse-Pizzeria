@@ -64,20 +64,57 @@ def register():
     )
 
 def view_menu():
-    """Display pizzas, drinks, and desserts."""
-    # Simulating menu data fetch
-    pizzas = [
-        {'name': 'Margherita', 'price': 10.99, 'ingredients': ['Tomato', 'Mozzarella']},
-        {'name': 'Pepperoni', 'price': 12.99, 'ingredients': ['Pepperoni', 'Cheese']}
-    ]
-    
-    for pizza in pizzas:
-        print(f"{pizza['name']} - ${pizza['price']}")
-        print(f"Ingredients: {', '.join(pizza['ingredients'])}")
-    
-    # Drinks and desserts can be similarly fetched
-    print("\nDrinks: Cola, Sprite")
-    print("Desserts: Ice Cream, Brownie")
+    """Fetch and display pizzas, drinks, and desserts from the database."""
+    try:
+        # Establish connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+
+        # Fetch pizzas and their prices
+        pizza_query = """
+            SELECT p.id, p.name, p.base_price, GROUP_CONCAT(i.name) AS ingredients, p.is_vegetarian, p.is_vegan
+            FROM pizzas p
+            JOIN pizza_ingredients pi ON p.id = pi.pizza_id
+            JOIN ingredients i ON pi.ingredient_id = i.id
+            GROUP BY p.id;
+        """
+        cursor.execute(pizza_query)
+        pizzas = cursor.fetchall()
+
+        print("\nAvailable Pizzas:")
+        for pizza in pizzas:
+            pizza_id, name, price, ingredients, is_vegetarian, is_vegan = pizza
+            print(f"{name} - ${price:.2f}")
+            print(f"  Ingredients: {ingredients}")
+            print(f"  Vegetarian: {'Yes' if is_vegetarian else 'No'}")
+            print(f"  Vegan: {'Yes' if is_vegan else 'No'}\n")
+
+         # Fetch drinks
+        drink_query = "SELECT name, price FROM drinks;"
+        cursor.execute(drink_query)
+        drinks = cursor.fetchall()
+
+        print("\nAvailable Drinks:")
+        for drink in drinks:
+            name, price = drink
+            print(f"{name} - ${price:.2f}")
+
+        # Fetch desserts
+        dessert_query = "SELECT name, price FROM desserts;"
+        cursor.execute(dessert_query)
+        desserts = cursor.fetchall()
+
+        print("\nAvailable Desserts:")
+        for dessert in desserts:
+            name, price = dessert
+            print(f"{name} - ${price:.2f}")
+
+    except mysql.connector.Error as err:
+        print(f"Error: {err}")
+    finally:
+        cursor.close()
+
+
 
 def place_order(customer_id):
     """Place an order using Inquirer."""
