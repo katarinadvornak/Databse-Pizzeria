@@ -35,7 +35,7 @@ CREATE TABLE `customers` (
   `postal_code` varchar(10) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -44,7 +44,7 @@ CREATE TABLE `customers` (
 
 LOCK TABLES `customers` WRITE;
 /*!40000 ALTER TABLE `customers` DISABLE KEYS */;
-INSERT INTO `customers` VALUES (1,'John Doe','Male','1990-01-01 00:00:00','1234567890','123 Pizza St, Flavor Town',0,'john_doe','ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f',NULL),(2,'Janko Hrasko','Male','2000-09-07 00:00:00','0949709333','Funny Street 1, Maastricht 6221CW, The Netherlands',0,'janko','5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',NULL);
+INSERT INTO `customers` VALUES (1,'John Doe','Male','1990-01-01 00:00:00','1234567890','123 Pizza St, Flavor Town',0,'john_doe','ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f',NULL),(2,'Janko Hrasko','Male','2000-09-07 00:00:00','0949709333','Funny Street 1, Maastricht 6221CW, The Netherlands',0,'janko','5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',NULL),(3,'Iga Swiatek','Female','2001-05-31 00:00:00','48123456789','Number 1 Street, Maastricht 6224DD, The Netherlands',9,'1ga','accb0872c202af56197a92830b5aa4a906eb072f7fec0be6a42a136ddc280582','6224');
 /*!40000 ALTER TABLE `customers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -58,8 +58,8 @@ DROP TABLE IF EXISTS `deliveries`;
 CREATE TABLE `deliveries` (
   `id` int NOT NULL AUTO_INCREMENT,
   `order_id` int NOT NULL,
-  `delivery_person_id` int NOT NULL,
-  `delivery_time` datetime NOT NULL,
+  `delivery_person_id` int DEFAULT NULL,
+  `delivery_time` datetime DEFAULT NULL,
   `second_order_id` int DEFAULT NULL,
   `third_order_id` int DEFAULT NULL,
   PRIMARY KEY (`id`),
@@ -71,7 +71,7 @@ CREATE TABLE `deliveries` (
   CONSTRAINT `deliveries_ibfk_2` FOREIGN KEY (`delivery_person_id`) REFERENCES `delivery_persons` (`id`),
   CONSTRAINT `deliveries_ibfk_3` FOREIGN KEY (`second_order_id`) REFERENCES `orders` (`id`),
   CONSTRAINT `deliveries_ibfk_4` FOREIGN KEY (`third_order_id`) REFERENCES `orders` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -80,6 +80,7 @@ CREATE TABLE `deliveries` (
 
 LOCK TABLES `deliveries` WRITE;
 /*!40000 ALTER TABLE `deliveries` DISABLE KEYS */;
+INSERT INTO `deliveries` VALUES (1,16,14,'2024-10-05 12:13:39',17,18),(2,19,NULL,'2024-10-05 11:56:31',20,21),(3,22,NULL,'2024-10-05 12:03:35',23,24);
 /*!40000 ALTER TABLE `deliveries` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -106,7 +107,7 @@ CREATE TABLE `delivery_persons` (
 
 LOCK TABLES `delivery_persons` WRITE;
 /*!40000 ALTER TABLE `delivery_persons` DISABLE KEYS */;
-INSERT INTO `delivery_persons` VALUES (1,'Annika','6211',1,NULL),(2,'Ben','6212',1,NULL),(3,'Chris','6213',1,NULL),(4,'Diana','6214',1,NULL),(5,'Edward','6215',1,NULL),(6,'Felix','6216',1,NULL),(7,'Gina','6217',1,NULL),(8,'Helen','6218',1,NULL),(9,'Iris','6219',1,NULL),(10,'Jasmine','6220',1,NULL),(11,'Kalina','6221',1,NULL),(12,'Lucca','6222',1,NULL),(13,'Mario','6223',1,NULL),(14,'Nico','6224',1,NULL),(15,'Olivia','6225',1,NULL),(16,'Priscilla','6226',1,NULL),(17,'Ross','6227',1,NULL),(18,'Sylvia','6228',1,NULL),(19,'Tina','6229',1,NULL);
+INSERT INTO `delivery_persons` VALUES (1,'Annika','6211',1,NULL),(2,'Ben','6212',1,NULL),(3,'Chris','6213',1,NULL),(4,'Diana','6214',1,NULL),(5,'Edward','6215',1,NULL),(6,'Felix','6216',1,NULL),(7,'Gina','6217',1,NULL),(8,'Helen','6218',1,NULL),(9,'Iris','6219',1,NULL),(10,'Jasmine','6220',1,NULL),(11,'Kalina','6221',1,NULL),(12,'Lucca','6222',1,NULL),(13,'Mario','6223',1,NULL),(14,'Nico','6224',0,'2024-10-05 12:13:39'),(15,'Olivia','6225',1,NULL),(16,'Priscilla','6226',1,NULL),(17,'Ross','6227',1,NULL),(18,'Sylvia','6228',1,NULL),(19,'Tina','6229',1,NULL);
 /*!40000 ALTER TABLE `delivery_persons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -259,7 +260,7 @@ CREATE TABLE `order_items` (
   PRIMARY KEY (`order_item_id`),
   KEY `order_id` (`order_id`),
   CONSTRAINT `order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=40 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -268,7 +269,7 @@ CREATE TABLE `order_items` (
 
 LOCK TABLES `order_items` WRITE;
 /*!40000 ALTER TABLE `order_items` DISABLE KEYS */;
-INSERT INTO `order_items` VALUES (12,13,'pizza',1,1,2.4),(13,13,'pizza',3,2,7.6),(14,13,'drink',1,1,4.5),(15,13,'dessert',1,1,4),(16,13,'dessert',2,1,3.5),(17,14,'pizza',2,1,2.96),(18,14,'pizza',3,1,3.8),(19,14,'pizza',8,1,9.16),(20,14,'drink',1,2,9),(21,14,'dessert',1,1,4),(22,15,'pizza',1,1,2.4),(23,15,'pizza',8,2,18.32),(24,15,'drink',1,1,4.5),(25,15,'dessert',1,1,4),(26,15,'dessert',2,1,3.5);
+INSERT INTO `order_items` VALUES (12,13,'pizza',1,1,2.4),(13,13,'pizza',3,2,7.6),(14,13,'drink',1,1,4.5),(15,13,'dessert',1,1,4),(16,13,'dessert',2,1,3.5),(17,14,'pizza',2,1,2.96),(18,14,'pizza',3,1,3.8),(19,14,'pizza',8,1,9.16),(20,14,'drink',1,2,9),(21,14,'dessert',1,1,4),(22,15,'pizza',1,1,2.4),(23,15,'pizza',8,2,18.32),(24,15,'drink',1,1,4.5),(25,15,'dessert',1,1,4),(26,15,'dessert',2,1,3.5),(27,16,'pizza',4,1,10),(28,16,'drink',4,1,4),(29,16,'drink',1,1,4.5),(30,16,'dessert',1,2,8),(31,17,'pizza',2,1,2.96),(32,17,'dessert',1,1,4),(33,18,'pizza',9,1,7.19),(34,19,'pizza',6,1,6.13),(35,20,'pizza',2,1,2.96),(36,21,'pizza',10,1,6.55),(37,22,'pizza',1,1,2.4),(38,23,'pizza',2,1,2.96),(39,24,'pizza',3,1,3.8);
 /*!40000 ALTER TABLE `order_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -290,7 +291,7 @@ CREATE TABLE `orders` (
   PRIMARY KEY (`id`),
   KEY `customer_id` (`customer_id`),
   CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -299,7 +300,7 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
-INSERT INTO `orders` VALUES (13,'2024-09-30 11:33:45','Delivered','2024-09-30 12:03:45',19.1,1,NULL),(14,'2024-09-30 11:39:14','Pending','2024-09-30 12:09:14',24.3,1,NULL),(15,'2024-09-30 11:41:31','Pending','2024-09-30 12:11:31',26.7,1,NULL);
+INSERT INTO `orders` VALUES (13,'2024-09-30 11:33:45','Delivered','2024-09-30 12:03:45',19.1,1,NULL),(14,'2024-09-30 11:39:14','Pending','2024-09-30 12:09:14',24.3,1,NULL),(15,'2024-09-30 11:41:31','Pending','2024-09-30 12:11:31',26.7,1,NULL),(16,'2024-10-05 11:05:10','Out for Delivery','2024-10-05 11:35:10',23.6,3,NULL),(17,'2024-10-05 11:05:10','Out for Delivery','2024-10-05 11:35:10',6.1,3,NULL),(18,'2024-10-05 11:05:10','Out for Delivery','2024-10-05 11:35:10',5.1,3,NULL),(19,'2024-10-05 11:26:31','Out for Delivery','2024-10-05 11:56:31',4.35,3,NULL),(20,'2024-10-05 11:26:31','Out for Delivery','2024-10-05 11:56:31',2.1,3,NULL),(21,'2024-10-05 11:26:31','Out for Delivery','2024-10-05 11:56:31',4.65,3,NULL),(22,'2024-10-05 11:33:35','Out for Delivery','2024-10-05 12:03:35',1.7,3,NULL),(23,'2024-10-05 11:33:35','Out for Delivery','2024-10-05 12:03:35',2.1,3,NULL),(24,'2024-10-05 11:33:35','Out for Delivery','2024-10-05 12:03:35',2.7,3,NULL);
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -369,4 +370,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-09-30 14:29:39
+-- Dump completed on 2024-10-05 11:49:37
