@@ -329,3 +329,50 @@ class OrderServices:
             print(f"Error: {e}")
         finally:
             cursor.close()
+
+    def get_undispatched_pizzas(self):
+        try:
+            connection = self.db.get_connection()
+            cursor = connection.cursor()
+
+            # Query to get all pizza items from orders that are not yet dispatched
+            query = """
+                SELECT o.id, oi.item_id, oi.quantity, p.name, o.placed_time, o.status
+                FROM orders o
+                JOIN order_items oi ON o.id = oi.order_id
+                JOIN pizzas p ON oi.item_id = p.id
+                WHERE o.status IN ('Pending') AND oi.item_type = 'pizza'
+                ORDER BY o.placed_time ASC
+            """
+            cursor.execute(query)
+            pizzas = cursor.fetchall()
+
+            if pizzas:
+                pizza_data = []
+                for pizza in pizzas:
+                    order_id = pizza[0]
+                    pizza_id = pizza[1]
+                    quantity = pizza[2]
+                    pizza_name = pizza[3]
+                    placed_time = pizza[4]
+                    status = pizza[5]
+
+                    pizza_data.append({
+                        'order_id': order_id,
+                        'pizza_id': pizza_id,
+                        'pizza_name': pizza_name,
+                        'quantity': quantity,
+                        'placed_time': placed_time,
+                        'status': status
+                    })
+                return pizza_data
+            else:
+                print("No undispatched pizzas found.")
+                return None
+
+        except Error as e:
+            print(f"Error: {e}")
+            return None
+
+        finally:
+            cursor.close()
