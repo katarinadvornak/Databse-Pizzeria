@@ -4,6 +4,7 @@ from Database import Database
 from OrderServices import OrderServices
 from ReportServices import ReportService
 from DiscountServices import DiscountServices
+import datetime
 
 # Initialize database connection (replace with actual connection object)
 db_connection = Database()
@@ -146,10 +147,68 @@ def place_order(customer_id):
     order_service.place_order(customer_id, answers['pizzas'], [drink_answer['drink']], [dessert_answer['dessert']])
 
 def generate_report():
-    """Generate earnings report (admin functionality)."""
-    start_date = input("Enter start date (YYYY-MM-DD): ")
-    end_date = input("Enter end date (YYYY-MM-DD): ")
-    report_service.generate_earnings_report(start_date, end_date)
+    """Generate an earnings report for a specific month and year with optional filters."""
+   
+    # Use inquirer prompts for month and year
+    month_year_questions = [
+        inquirer.Text('month', message="Enter the month (MM):"),
+        inquirer.Text('year', message="Enter the year (YYYY):")
+    ]
+    month_year_answers = inquirer.prompt(month_year_questions)
+    
+    # Convert month and year to integers
+    month = int(month_year_answers['month'])
+    year = int(month_year_answers['year'])
+
+    # Optional filters for region, gender, and age group for monthly reports
+    filter_questions = [
+        inquirer.Text('region', message="Filter by region (postal code or leave blank for no filter):", default=''),
+        inquirer.Text('gender', message="Filter by gender (Male, Female, Other or leave blank for no filter):", default='')
+    ]
+    filter_answers = inquirer.prompt(filter_questions)
+    region = filter_answers['region']
+    gender = filter_answers['gender']
+
+    # Ask if they want to filter by age group
+    age_filter_question = [
+        inquirer.Confirm('filter_by_age', message="Would you like to filter by age group?", default=False)
+    ]
+    filter_by_age = inquirer.prompt(age_filter_question)['filter_by_age']
+
+    if filter_by_age:
+        age_questions = [
+            inquirer.Text('min_age', message="Enter minimum age:"),
+            inquirer.Text('max_age', message="Enter maximum age:")
+        ]
+        age_answers = inquirer.prompt(age_questions)
+        age_range = (age_answers['min_age'], age_answers['max_age'])
+    else:
+        age_range = None
+    
+    #   Call the report service for a monthly report with filters    
+    print("Calling generate_monthly_report...")
+    # Call the report service for a monthly report with filters
+    report = report_service.generate_monthly_report(year, month, region, gender, age_range)
+    # Display the report using inquirer
+    if report:
+        report_message = [
+            f"Total Earnings: ${report['total_earnings']}",
+            f"Total Orders: {report['total_orders']}"
+        ]
+
+        # Display applied filters if any
+        if report['applied_filters']:
+            report_message.append("Applied Filters:")
+            for key, value in report['applied_filters'].items():
+                report_message.append(f"  {key}: {value}")
+
+        # Use inquirer to display the report
+        inquirer.prompt([inquirer.List('report', message="Earnings Report", choices=report_message)])
+
+    else:
+        inquirer.prompt([inquirer.List('no_data', message="No data found for the specified month and filters.", choices=['OK'])])
+
+
 
 if __name__ == '__main__':
     while True:
