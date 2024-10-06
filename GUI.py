@@ -115,36 +115,99 @@ def view_menu():
     finally:
         cursor.close()
 
-
-
 def place_order(customer_id):
     """Place an order using Inquirer."""
-    # Simulating available pizzas
-    pizza_choices = [
-        {'name': 'Margherita'},
-        {'name': 'Pepperoni'},
-        {'name': 'BBQ Chicken'}
-    ]
-    
-    pizza_question = [
-        inquirer.Checkbox('pizzas', message="Select pizzas to order", choices=[p['name'] for p in pizza_choices])
-    ]
-    
-    answers = inquirer.prompt(pizza_question)
-    
-    # Simulate drink and dessert choices
-    drink_question = [
-        inquirer.List('drink', message="Select a drink", choices=['Coke', 'Sprite', 'Water'])
-    ]
-    dessert_question = [
-        inquirer.List('dessert', message="Select a dessert", choices=['Brownie', 'Ice Cream'])
-    ]
-    
-    drink_answer = inquirer.prompt(drink_question)
-    dessert_answer = inquirer.prompt(dessert_question)
-    
-    # Placing the order
-    order_service.place_order(customer_id, answers['pizzas'], [drink_answer['drink']], [dessert_answer['dessert']])
+    try:
+        # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+
+        # Fetch available pizzas
+        cursor.execute("SELECT id, name FROM pizzas")
+        pizza_options = cursor.fetchall()
+        pizza_choices = [f"{pizza[1]} (ID: {pizza[0]})" for pizza in pizza_options]
+
+        # Allow selection of multiple pizzas
+        pizza_question = [
+            inquirer.Checkbox('pizzas', message="Select pizzas to order", choices=pizza_choices)
+        ]
+        pizza_answers = inquirer.prompt(pizza_question)
+
+        # Get quantities for selected pizzas
+        selected_pizzas = []
+        for choice in pizza_answers['pizzas']:
+            pizza_id = int(choice.split("ID: ")[1][:-1])
+            quantity_question = [
+                inquirer.Text(f'quantity_pizza_{pizza_id}', message=f"Enter quantity for {choice.split(' (')[0]}", default="1")
+            ]
+            quantity_answer = inquirer.prompt(quantity_question)
+            quantity = int(quantity_answer[f'quantity_pizza_{pizza_id}'])
+            selected_pizzas.extend([pizza_id] * quantity)  # Add the pizza_id 'quantity' times
+
+        # Fetch available drinks
+        cursor.execute("SELECT id, name FROM drinks")
+        drink_options = cursor.fetchall()
+        drink_choices = [f"{drink[1]} (ID: {drink[0]})" for drink in drink_options]
+
+        # Allow selection of multiple drinks
+        drink_question = [
+            inquirer.Checkbox('drinks', message="Select drinks to order", choices=drink_choices)
+        ]
+        drink_answers = inquirer.prompt(drink_question)
+
+        # Get quantities for selected drinks
+        selected_drinks = []
+        for choice in drink_answers['drinks']:
+            drink_id = int(choice.split("ID: ")[1][:-1])
+            quantity_question = [
+                inquirer.Text(f'quantity_drink_{drink_id}', message=f"Enter quantity for {choice.split(' (')[0]}", default="1")
+            ]
+            quantity_answer = inquirer.prompt(quantity_question)
+            quantity = int(quantity_answer[f'quantity_drink_{drink_id}'])
+            selected_drinks.extend([drink_id] * quantity)  # Add the drink_id 'quantity' times
+
+        # Fetch available desserts
+        cursor.execute("SELECT id, name FROM desserts")
+        dessert_options = cursor.fetchall()
+        dessert_choices = [f"{dessert[1]} (ID: {dessert[0]})" for dessert in dessert_options]
+
+        # Allow selection of multiple desserts
+        dessert_question = [
+            inquirer.Checkbox('desserts', message="Select desserts to order", choices=dessert_choices)
+        ]
+        dessert_answers = inquirer.prompt(dessert_question)
+
+        # Get quantities for selected desserts
+        selected_desserts = []
+        for choice in dessert_answers['desserts']:
+            dessert_id = int(choice.split("ID: ")[1][:-1])
+            quantity_question = [
+                inquirer.Text(f'quantity_dessert_{dessert_id}', message=f"Enter quantity for {choice.split(' (')[0]}", default="1")
+            ]
+            quantity_answer = inquirer.prompt(quantity_question)
+            quantity = int(quantity_answer[f'quantity_dessert_{dessert_id}'])
+            selected_desserts.extend([dessert_id] * quantity)  # Add the dessert_id 'quantity' times
+
+        # Prompt for a discount code
+        discount_code_question = [
+            inquirer.Text('discount_code', message="Enter discount code (if any, or leave blank):", default='')
+        ]
+        discount_code_answer = inquirer.prompt(discount_code_question)
+        discount_code = discount_code_answer['discount_code'] if discount_code_answer['discount_code'] else None
+
+        # Place the order using the OrderServices
+        order_service.place_order(
+            customer_id=customer_id,
+            pizza_ids=selected_pizzas,
+            drink_ids=selected_drinks,
+            dessert_ids=selected_desserts,
+            discount_code=discount_code
+        )
+
+        print("Order placed successfully!")
+
+    except Exception as e:
+        print(f"Error while placing order: {e}")
 
 def generate_report():
     """Generate an earnings report for a specific month and year with optional filters."""
