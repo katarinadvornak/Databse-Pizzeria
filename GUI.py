@@ -15,15 +15,48 @@ order_service = OrderServices(db_connection, DiscountServices(db_connection))
 discount_service = DiscountServices(db_connection)
 report_service = ReportService(db_connection)
 
+username = ""
+
+def first_menu():
+    "Displays the opening menu."
+    choices = [
+        'View Menu',
+        'Login',
+        'Register',
+        'Login for Employees',
+        'Exit'
+    ]
+
+    questions = [
+        inquirer.List('menu', message="Select an option", choices=choices)
+    ]
+
+    answers = inquirer.prompt(questions)
+    return answers['menu']
+
+
 def main_menu():
     """Displays the main menu using Inquirer and handles user choices."""
     choices = [
-        'Login',
-        'Register',
         'View Menu',
         'Place Order',
         'View My Order',
+        'Exit'
+    ]
+    
+    questions = [
+        inquirer.List('menu', message="Select an option", choices=choices)
+    ]
+    
+    answers = inquirer.prompt(questions)
+    return answers['menu']
+
+def staff_menu():
+    """Displays menu for the staff."""
+
+    choices = [
         'Generate Earnings Report',
+        'Display Pending Pizzas',
         'Exit'
     ]
     
@@ -42,6 +75,8 @@ def login():
     ]
     
     answers = inquirer.prompt(questions)
+    global username
+    username = answers['username']
     return user_service.login(answers['username'], answers['password'])
 
 def register():
@@ -110,7 +145,7 @@ def view_menu():
             name, price = dessert
             print(f"{name} - ${price:.2f}")
 
-    except mysql.connector.Error as err:
+    except Exception as err:
         print(f"Error: {err}")
     finally:
         cursor.close()
@@ -176,7 +211,7 @@ def place_order(customer_id):
             inquirer.Checkbox('desserts', message="Select desserts to order", choices=dessert_choices)
         ]
         dessert_answers = inquirer.prompt(dessert_question)
-
+        
         # Get quantities for selected desserts
         selected_desserts = []
         for choice in dessert_answers['desserts']:
@@ -204,10 +239,43 @@ def place_order(customer_id):
             discount_code=discount_code
         )
 
-        print("Order placed successfully!")
-
     except Exception as e:
         print(f"Error while placing order: {e}")
+    finally:
+        cursor.close()
+
+def view_order(customer_id):
+    try:
+        # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+
+        order_details = order_service.get_last_order_details(customer_id)
+
+        if not order_details:
+            return "No orders found for this customer."
+
+        # Display order details
+        print("Order details: ")
+        print(f"Order ID: {order_details['order_id']}")
+        print(f"Placed Time: {order_details['placed_time']}")
+        print(f"Status: {order_details['status']}")
+        print(f"Total Price: ${order_details['total_price']:.2f}")
+        print(f"Customer Name: {order_details['customer_name']}")
+        print("Items:")
+
+        for item in order_details['items']:
+            print(f"- {item['quantity']}x {item['item_name']} ({item['item_type']}) - ${item['price']:.2f}")
+
+        return order_details
+
+    except Exception as e:
+        print(f"Error: {e}")
+        return "An error occurred while fetching the order."
+
+    finally:
+        cursor.close()
+        connection.close()
 
 def generate_report():
     """Generate an earnings report for a specific month and year with optional filters."""
@@ -271,35 +339,56 @@ def generate_report():
     else:
         inquirer.prompt([inquirer.List('no_data', message="No data found for the specified month and filters.", choices=['OK'])])
 
-
+def display_pending_pizzas():
+    print('pizzaaaa')
 
 if __name__ == '__main__':
-    while True:
-        choice = main_menu()
-        
+    user_logged_in = False
+    employee_logged_in = False
+
+    while not (user_logged_in or employee_logged_in):
+        choice = first_menu()
         if choice == 'Login':
             user = login()
             if user:
                 print("Logged in successfully.")
+                user_logged_in = True
             else:
-                print("Login failed.")
-        
+                print("Login failed. Please try again.")
         elif choice == 'Register':
             if register():
                 print("Registration successful.")
-        
+            else:
+                print("Registration failed. Please try again.")
         elif choice == 'View Menu':
+            view_menu()
+        elif choice == 'Login for Employees':
+            employee_logged_in = True
+        elif choice == 'Exit':
+            break
+
+    while employee_logged_in:
+        choice = staff_menu()
+        if choice == 'Generate Earnings Report':
+            generate_report()
+        elif choice == 'Display Pending Pizzas':
+            display_pending_pizzas()
+        elif choice == 'Exit':
+            break
+
+    while user_logged_in:
+        choice = main_menu()
+
+        if choice == 'View Menu':
             view_menu()
         
         elif choice == 'Place Order':
-            customer_id = 1  # Replace with actual customer ID after login
+            customer_id = user_service.get_customer_id_by_username(username)
             place_order(customer_id)
         
         elif choice == 'View My Order':
-            order_service.view_order(1)  # Replace with actual order ID
-        
-        elif choice == 'Generate Earnings Report':
-            generate_report()
+            customer_id = user_service.get_customer_id_by_username(username)
+            view_order(customer_id)  
         
         elif choice == 'Exit':
             break

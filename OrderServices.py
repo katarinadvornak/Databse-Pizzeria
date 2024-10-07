@@ -16,9 +16,11 @@ class OrderServices:
             connection = self.db.get_connection()
             cursor = connection.cursor()
 
+            if not pizza_ids:
+                print("Order has to include at least one pizza. Order not placed.")
+                return
             # Calculate total price
             total_price = 0.0
-            
             # Fetch pizza prices
             for pizza_id in pizza_ids:
                 cursor.execute("SELECT base_price FROM pizzas WHERE id = %s", (pizza_id,))
@@ -82,7 +84,7 @@ class OrderServices:
             for pizza_id, quantity in pizza_count.items():
                 cursor.execute("SELECT final_price FROM pizzas WHERE id = %s", (pizza_id,))
                 pizza = cursor.fetchone()
-                
+                    
                 if pizza:
                     pizza_price = pizza[0]
                     print(f"Inserting pizza {pizza_id}, quantity {quantity}, price {pizza_price * quantity}")
@@ -101,7 +103,7 @@ class OrderServices:
             for drink_id, quantity in drink_count.items():
                 cursor.execute("SELECT price FROM drinks WHERE id = %s", (drink_id,))
                 drink = cursor.fetchone()
-                
+                    
                 if drink:
                     drink_price = drink[0]
                     cursor.execute("""
@@ -113,7 +115,7 @@ class OrderServices:
             for dessert_id, quantity in dessert_count.items():
                 cursor.execute("SELECT price FROM desserts WHERE id = %s", (dessert_id,))
                 dessert = cursor.fetchone()
-                
+                    
                 if dessert:
                     dessert_price = dessert[0]
                     cursor.execute("""
@@ -124,7 +126,7 @@ class OrderServices:
             # Commit changes
             connection.commit()
             print("Order placed successfully!")
-                        
+        
         except Error as e:
             print(f"Error: {e}")
         finally:
