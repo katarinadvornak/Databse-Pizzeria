@@ -16,6 +16,7 @@ discount_service = DiscountServices(db_connection)
 report_service = ReportService(db_connection)
 
 username = ""
+STAFF_PASSWORD = "KajaJagoda"
 
 def first_menu():
     "Displays the opening menu."
@@ -282,8 +283,8 @@ def generate_report():
    
     # Use inquirer prompts for month and year
     month_year_questions = [
-        inquirer.Text('month', message="Enter the month (MM):"),
-        inquirer.Text('year', message="Enter the year (YYYY):")
+        inquirer.Text('month', message="Enter the month (MM)"),
+        inquirer.Text('year', message="Enter the year (YYYY)")
     ]
     month_year_answers = inquirer.prompt(month_year_questions)
     
@@ -293,8 +294,8 @@ def generate_report():
 
     # Optional filters for region, gender, and age group for monthly reports
     filter_questions = [
-        inquirer.Text('region', message="Filter by region (postal code or leave blank for no filter):", default=''),
-        inquirer.Text('gender', message="Filter by gender (Male, Female, Other or leave blank for no filter):", default='')
+        inquirer.Text('region', message="Filter by region (postal code or leave blank for no filter)", default=''),
+        inquirer.Text('gender', message="Filter by gender (Male, Female, Other or leave blank for no filter)", default='')
     ]
     filter_answers = inquirer.prompt(filter_questions)
     region = filter_answers['region']
@@ -308,16 +309,17 @@ def generate_report():
 
     if filter_by_age:
         age_questions = [
-            inquirer.Text('min_age', message="Enter minimum age:"),
-            inquirer.Text('max_age', message="Enter maximum age:")
+            inquirer.Text('min_age', message="Enter minimum age"),
+            inquirer.Text('max_age', message="Enter maximum age")
         ]
         age_answers = inquirer.prompt(age_questions)
-        age_range = (age_answers['min_age'], age_answers['max_age'])
+        # Convert min_age and max_age to integers
+        min_age = int(age_answers['min_age'])
+        max_age = int(age_answers['max_age'])
+        age_range = (min_age, max_age)
     else:
         age_range = None
     
-    #   Call the report service for a monthly report with filters    
-    print("Calling generate_monthly_report...")
     # Call the report service for a monthly report with filters
     report = report_service.generate_monthly_report(year, month, region, gender, age_range)
     # Display the report using inquirer
@@ -338,9 +340,19 @@ def generate_report():
 
     else:
         inquirer.prompt([inquirer.List('no_data', message="No data found for the specified month and filters.", choices=['OK'])])
+    
 
 def display_pending_pizzas():
     print('pizzaaaa')
+
+def authenticate_staff():
+    """Authenticates staff using a password."""
+    questions = [
+        inquirer.Password('password', message="Enter the staff password")
+    ]
+    answer = inquirer.prompt(questions)
+    return answer['password'] == STAFF_PASSWORD
+
 
 if __name__ == '__main__':
     user_logged_in = False
@@ -363,7 +375,12 @@ if __name__ == '__main__':
         elif choice == 'View Menu':
             view_menu()
         elif choice == 'Login for Employees':
-            employee_logged_in = True
+            if authenticate_staff():
+                print("Staff login successful.")
+                employee_logged_in = True
+            else:
+                 print("Invalid password. Please try again.")
+
         elif choice == 'Exit':
             break
 

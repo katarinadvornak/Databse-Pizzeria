@@ -8,8 +8,8 @@ class Database:
             host='localhost',
             database='pizzeria',  
             user='root',  
-            # password='Katarina12'
-            password='sunflower11'
+            password='Katarina12'
+            # password='sunflower11'
         )
         
     def get_connection(self):

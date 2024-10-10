@@ -35,10 +35,10 @@ class TestEarningsReportService:
         """
         # Define the test input parameters for the monthly report
         year = 2024
-        month = 9  
+        month = 10 
         region = None
         gender = None
-        age_range = None
+        age_range = (20,25)
 
         # Generate the monthly earnings report
         report = self.report_service.generate_monthly_report(year, month, region, gender, age_range)
