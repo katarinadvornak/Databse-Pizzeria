@@ -80,7 +80,6 @@ CREATE TABLE `deliveries` (
 
 LOCK TABLES `deliveries` WRITE;
 /*!40000 ALTER TABLE `deliveries` DISABLE KEYS */;
-INSERT INTO `deliveries` VALUES (1,16,14,'2024-10-05 12:13:39',17,18),(2,19,NULL,'2024-10-05 11:56:31',20,21),(3,22,NULL,'2024-10-05 12:03:35',23,24),(4,26,NULL,NULL,NULL,NULL),(5,27,NULL,NULL,NULL,NULL),(6,30,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `deliveries` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -270,7 +269,6 @@ CREATE TABLE `order_items` (
 
 LOCK TABLES `order_items` WRITE;
 /*!40000 ALTER TABLE `order_items` DISABLE KEYS */;
-INSERT INTO `order_items` VALUES (12,13,'pizza',1,1,2.4),(13,13,'pizza',3,2,7.6),(14,13,'drink',1,1,4.5),(15,13,'dessert',1,1,4),(16,13,'dessert',2,1,3.5),(17,14,'pizza',2,1,2.96),(18,14,'pizza',3,1,3.8),(19,14,'pizza',8,1,9.16),(20,14,'drink',1,2,9),(21,14,'dessert',1,1,4),(22,15,'pizza',1,1,2.4),(23,15,'pizza',8,2,18.32),(24,15,'drink',1,1,4.5),(25,15,'dessert',1,1,4),(26,15,'dessert',2,1,3.5),(27,16,'pizza',4,1,10),(28,16,'drink',4,1,4),(29,16,'drink',1,1,4.5),(30,16,'dessert',1,2,8),(31,17,'pizza',2,1,2.96),(32,17,'dessert',1,1,4),(33,18,'pizza',9,1,7.19),(34,19,'pizza',6,1,6.13),(35,20,'pizza',2,1,2.96),(36,21,'pizza',10,1,6.55),(37,22,'pizza',1,1,2.4),(38,23,'pizza',2,1,2.96),(39,24,'pizza',3,1,3.8),(40,26,'pizza',4,1,10),(41,26,'pizza',5,2,8.04),(42,26,'drink',1,1,4.5),(43,26,'dessert',1,1,4),(44,26,'dessert',2,1,3.5),(45,27,'pizza',2,1,2.96),(50,30,'pizza',2,2,5.92);
 /*!40000 ALTER TABLE `order_items` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -301,7 +299,6 @@ CREATE TABLE `orders` (
 
 LOCK TABLES `orders` WRITE;
 /*!40000 ALTER TABLE `orders` DISABLE KEYS */;
-INSERT INTO `orders` VALUES (13,'2024-09-30 11:33:45','Delivered','2024-09-30 12:03:45',19.1,1,NULL),(14,'2024-09-30 11:39:14','Pending','2024-09-30 12:09:14',24.3,1,NULL),(15,'2024-09-30 11:41:31','Pending','2024-09-30 12:11:31',26.7,1,NULL),(16,'2024-10-05 11:05:10','Delivered','2024-10-05 11:35:10',23.6,3,NULL),(17,'2024-10-05 11:05:10','Delivered','2024-10-05 11:35:10',6.1,3,NULL),(18,'2024-10-05 11:05:10','Delivered','2024-10-05 11:35:10',5.1,3,NULL),(19,'2024-10-05 11:26:31','Delivered','2024-10-05 11:56:31',4.35,3,NULL),(20,'2024-10-05 11:26:31','Delivered','2024-10-05 11:56:31',2.1,3,NULL),(21,'2024-10-05 11:26:31','Delivered','2024-10-05 11:56:31',4.65,3,NULL),(22,'2024-10-05 11:33:35','Delivered','2024-10-05 12:03:35',1.7,3,NULL),(23,'2024-10-05 11:33:35','Delivered','2024-10-05 12:03:35',2.1,3,NULL),(24,'2024-10-05 11:33:35','Delivered','2024-10-05 12:03:35',2.7,3,NULL),(25,'2024-10-05 12:25:13','Pending','2024-10-05 12:55:13',0,1,NULL),(26,'2024-10-12 12:20:07','Prepared for Delivery','2024-10-12 12:50:07',24.799999999999997,4,NULL),(27,'2024-10-12 12:59:01','Prepared for Delivery','2024-10-12 13:29:01',2.1,4,NULL),(30,'2024-10-12 14:08:59','Prepared for Delivery','2024-10-12 14:38:59',4.2,4,NULL);
 /*!40000 ALTER TABLE `orders` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -371,4 +368,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-10-12 14:20:36
+-- Dump completed on 2024-10-12 19:42:18
