@@ -42,6 +42,7 @@ def main_menu():
         'View Menu',
         'Place Order',
         'View My Order',
+        'Cancel My Order',
         'Exit'
     ]
     
@@ -276,7 +277,26 @@ def view_order(customer_id):
 
     finally:
         cursor.close()
-        connection.close()
+
+def cancel_order(customer_id):
+    try:
+     # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+
+        order_details = order_service.get_last_order_details(customer_id)
+
+        if not order_details:
+            return "No orders found for this customer."
+        
+        order_service.cancel_order(order_details['order_id'])
+    
+    except Exception as e:
+        print(f"Error: {e}")
+        return "An error occurred while fetching the order."
+
+    finally:
+        cursor.close()
 
 def generate_report():
     """Generate an earnings report for a specific month and year with optional filters."""
@@ -340,10 +360,33 @@ def generate_report():
 
     else:
         inquirer.prompt([inquirer.List('no_data', message="No data found for the specified month and filters.", choices=['OK'])])
-    
 
 def display_pending_pizzas():
-    print('pizzaaaa')
+    try:
+     # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+
+        # Retrieve the list of undispatched pizzas
+        undispatched_pizzas = order_service.get_undispatched_pizzas()
+
+        # Check if there are any undispatched pizzas
+        if undispatched_pizzas:
+            print("Pending Pizzas:")
+            print("Order ID | Pizza ID | Pizza Name     | Quantity | Placed Time         | Status")
+            print("--------------------------------------------------------------------------")
+            for pizza in undispatched_pizzas:
+                print(f"{pizza['order_id']:8} | {pizza['pizza_id']:8} | {pizza['pizza_name']:14} | {pizza['quantity']:8} | {pizza['placed_time']} | {pizza['status']}")
+        else:
+            print("No pending pizzas.")
+            
+    except Exception as e:
+        print(f"Error: {e}")
+        return "An error occurred while fetching the pizzas."
+
+    finally:
+        cursor.close()
+    
 
 def authenticate_staff():
     """Authenticates staff using a password."""
@@ -405,7 +448,11 @@ if __name__ == '__main__':
         
         elif choice == 'View My Order':
             customer_id = user_service.get_customer_id_by_username(username)
-            view_order(customer_id)  
+            view_order(customer_id) 
         
+        elif choice == 'Cancel My Order':
+            customer_id = user_service.get_customer_id_by_username(username)
+            cancel_order(customer_id)
+
         elif choice == 'Exit':
             break

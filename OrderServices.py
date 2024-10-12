@@ -320,6 +320,7 @@ class OrderServices:
 
                 # Allow cancellation if within 5 minutes
                 if (current_time - placed_time).total_seconds() < 300:
+                    cursor.execute("DELETE FROM order_items WHERE order_id = %s", (order_id,))
                     cursor.execute("DELETE FROM orders WHERE id = %s", (order_id,))
                     connection.commit()
                     print(f"Order {order_id} has been cancelled.")
