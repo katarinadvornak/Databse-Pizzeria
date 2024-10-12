@@ -12,7 +12,7 @@ class TestCustomerService:
         self.discount_service = DiscountServices(self.db)
         self.order_service = OrderServices(self.db, self.discount_service)
         self.delivery_service = DeliveryServices(self.db)
-
+ 
     def test_group_orders_for_delivery(self):
         # Test with a postal code that has pending orders
             postal_code = "6224"

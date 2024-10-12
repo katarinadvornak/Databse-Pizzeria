@@ -1,4 +1,5 @@
 import inquirer
+from DeliveryServices import DeliveryServices
 from UserServices import UserServices
 from Database import Database
 from OrderServices import OrderServices
@@ -14,6 +15,7 @@ user_service = UserServices(db_connection)
 order_service = OrderServices(db_connection, DiscountServices(db_connection))
 discount_service = DiscountServices(db_connection)
 report_service = ReportService(db_connection)
+delivery_service = DeliveryServices(db_connection)
 
 username = ""
 STAFF_PASSWORD = "KajaJagoda"
@@ -59,6 +61,9 @@ def staff_menu():
     choices = [
         'Generate Earnings Report',
         'Display Pending Pizzas',
+        'Group Orders for Delivery',
+        'Update Personel Availability',
+        'Update Delivery Status',
         'Exit'
     ]
     
@@ -262,6 +267,8 @@ def view_order(customer_id):
         print(f"Order ID: {order_details['order_id']}")
         print(f"Placed Time: {order_details['placed_time']}")
         print(f"Status: {order_details['status']}")
+        print(f"Estimated Delivery Time: {order_details['estimated_delivery_time']}")
+        print(f"Cancellation allowed until: {order_details['cancellation_allowed_until']}")
         print(f"Total Price: ${order_details['total_price']:.2f}")
         print(f"Customer Name: {order_details['customer_name']}")
         print("Items:")
@@ -379,7 +386,7 @@ def display_pending_pizzas():
                 print(f"{pizza['order_id']:8} | {pizza['pizza_id']:8} | {pizza['pizza_name']:14} | {pizza['quantity']:8} | {pizza['placed_time']} | {pizza['status']}")
         else:
             print("No pending pizzas.")
-            
+
     except Exception as e:
         print(f"Error: {e}")
         return "An error occurred while fetching the pizzas."
@@ -387,7 +394,6 @@ def display_pending_pizzas():
     finally:
         cursor.close()
     
-
 def authenticate_staff():
     """Authenticates staff using a password."""
     questions = [
@@ -395,6 +401,50 @@ def authenticate_staff():
     ]
     answer = inquirer.prompt(questions)
     return answer['password'] == STAFF_PASSWORD
+
+def group_orders_for_delivery():
+    try:
+        # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+        # Fetch orders that can be grouped
+        postal_code = inquirer.prompt([inquirer.Text('postal_code', message="Enter postal code to group orders:")])['postal_code']
+        delivery_service.group_orders_for_delivery(postal_code)
+
+    except Exception as e:
+        print(f"Error: {e}")
+        return "An error occurred while grouping the orders."
+
+    finally:
+        cursor.close()
+
+def update_personel_availability():
+    try:
+        # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+        delivery_service.update_availability_of_personnel()
+
+    except Exception as e:
+        print(f"Error: {e}")
+        return "An error occurred while updating the availability of personel."
+
+    finally:
+        cursor.close()
+
+def update_delivery_status():
+    try:
+        # Establish a database connection
+        connection = db_connection.get_connection()
+        cursor = connection.cursor()
+        delivery_service.update_delivery_status()
+
+    except Exception as e:
+        print(f"Error: {e}")
+        return "An error occurred while updating the availability of personel."
+
+    finally:
+        cursor.close()
 
 
 if __name__ == '__main__':
@@ -433,6 +483,12 @@ if __name__ == '__main__':
             generate_report()
         elif choice == 'Display Pending Pizzas':
             display_pending_pizzas()
+        elif choice == 'Group Orders for Delivery':
+            group_orders_for_delivery()
+        elif choice == 'Update Personel Availability':
+            update_personel_availability()
+        elif choice == 'Update Delivery Status':
+            update_delivery_status()
         elif choice == 'Exit':
             break
 

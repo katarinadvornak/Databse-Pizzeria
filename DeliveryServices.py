@@ -16,9 +16,9 @@ class DeliveryServices:
                     SELECT o.id, o.placed_time, SUM(oi.quantity) AS total_pizzas
                     FROM orders o
                     JOIN order_items oi ON o.id = oi.order_id
-                    JOIN pizzas p ON oi.item_id = p.id  -- Corrected join using oi.item_id
-                    WHERE oi.item_type = 'pizza'        -- Ensure we're only selecting pizzas
-                    WHERE o.status = 'Pending' 
+                    JOIN pizzas p ON oi.item_id = p.id  
+                    WHERE oi.item_type = 'pizza'        
+                    AND o.status = 'Pending' 
                     AND o.customer_id IN (
                         SELECT id 
                         FROM customers 
@@ -73,7 +73,7 @@ class DeliveryServices:
                 # Insert the new delivery record (up to 3 orders)
                 cursor.execute("""
                     INSERT INTO deliveries (order_id, second_order_id, third_order_id)
-                    VALUES (%s, %s, %s, %s)
+                    VALUES (%s, %s, %s)
                 """, (order_ids[0], order_ids[1] if len(order_ids) > 1 else None, 
                     order_ids[2] if len(order_ids) > 2 else None))
 
@@ -222,3 +222,23 @@ class DeliveryServices:
         finally:
             cursor.close()
 
+    def update_delivery_status(self):
+        try:
+            connection = self.db.get_connection()
+            cursor = connection.cursor()
+
+            cursor.execute("""
+            UPDATE orders o
+            JOIN deliveries d ON o.id IN (d.order_id, d.second_order_id, d.third_order_id)
+            SET o.status = 'Delivered' 
+            WHERE d.delivery_time <= NOW()
+        """)
+
+            connection.commit()
+            print("Updated delivery and order statuses to 'Delivered'.")
+
+        except Error as e:
+            print(f"Error: {e}")
+
+        finally:
+            cursor.close()

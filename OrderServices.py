@@ -201,7 +201,7 @@ class OrderServices:
 
             # Fetch the order details including customer name and total price
             query = """
-                SELECT o.id, o.placed_time, o.status, o.total_price, c.name
+                SELECT o.id, o.placed_time, o.status, o.total_price, c.name, o.estimated_delivery_time, o.cancellation_allowed_until
                 FROM orders o
                 JOIN customers c ON o.customer_id = c.id
                 WHERE o.id = %s
@@ -238,6 +238,8 @@ class OrderServices:
                 "status": order_details[2],
                 "total_price": order_details[3],
                 "customer_name": order_details[4],
+                "estimated_delivery_time": order_details[5],
+                "cancellation_allowed_until": order_details[6],
                 "items": []
             }
 
